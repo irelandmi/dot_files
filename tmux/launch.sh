@@ -2,9 +2,12 @@
 # Launch tmux sessions from a config file
 # Usage: ./launch.sh [config_file]
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# GUI-launched terminals get a minimal PATH, so pick up Homebrew if present
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+	[ -x "$brew" ] && eval "$("$brew" shellenv)" && break
+done
 
-CONFIG="${1:-$(dirname "$0")/sessions.conf}"
+CONFIG="${1:-$(dirname "$(readlink -f "$0")")/sessions.conf}"
 
 if [ ! -f "$CONFIG" ]; then
 	echo "Config not found: $CONFIG" >&2
@@ -12,8 +15,8 @@ if [ ! -f "$CONFIG" ]; then
 fi
 
 if ! command -v tmux >/dev/null 2>&1; then
-	echo "tmux not found" >&2
-	exit 1
+	echo "tmux not found, falling back to shell" >&2
+	exec "${SHELL:-/bin/sh}" -l
 fi
 
 session=""
@@ -100,7 +103,7 @@ while IFS= read -r line || [ -n "$line" ]; do
 	fi
 done < "$CONFIG"
 
-if [ -n "$first_session" ]; then
+if [ -n "$first_session" ] && [ -t 0 ]; then
 	if [ -z "$TMUX" ]; then
 		tmux attach-session -t "$first_session"
 	else

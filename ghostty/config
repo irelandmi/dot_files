@@ -9,6 +9,6 @@ keybind = shift+enter=text:\x1b\r
 cursor-style = block
 cursor-style-blink = true
 
-command = ~/workspace/dot_files/tmux/launch.sh
+command = ~/.local/bin/tmux-launch
 
 macos-option-as-alt = left
